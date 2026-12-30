@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data 概念拓扑 · Databricks 企业级学习地图</title>
+<style>
+:root{
+  --bg:#0a1120; --panel:#111c2e; --panel2:#16233a; --border:#22334d;
+  --text:#e6edf7; --muted:#8ba0bd; --accent:#ff5c35;
+  --green:#3fb950; --red:#f85149; --blue:#58a6ff;
+  --purple:#a371f7; --yellow:#d29922; --cyan:#39c5cf; --pink:#db61a2;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--text);line-height:1.75;
+  -webkit-font-smoothing:antialiased;font-size:15px;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background:
+    radial-gradient(1000px 600px at 12% -10%,rgba(255,92,53,.10),transparent 60%),
+    radial-gradient(900px 500px at 90% 5%,rgba(88,166,255,.08),transparent 60%);
+  pointer-events:none;z-index:0;
+}
+.container{max-width:1140px;margin:0 auto;padding:0 24px;position:relative;z-index:1}
+
+/* ---------- Hero ---------- */
+.hero{padding:80px 0 50px;position:relative;z-index:1}
+.eyebrow{
+  display:inline-block;font-size:12px;letter-spacing:2px;
+  color:var(--accent);border:1px solid rgba(255,92,53,.4);
+  padding:4px 12px;border-radius:999px;margin-bottom:20px;
+}
+h1{
+  font-size:clamp(28px,5vw,42px);line-height:1.25;letter-spacing:-1px;
+  margin-bottom:18px;
+  background:linear-gradient(120deg,#fff 20%,#9fc4ff 60%,#ff9c7a 100%);
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+}
+.lead{color:var(--muted);font-size:16.5px;max-width:820px}
+.lead strong{color:#c6d4e8}
+.hero-stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.hero-stats span{
+  font-size:12.5px;color:var(--muted);
+  background:var(--panel);border:1px solid var(--border);
+  padding:5px 14px;border-radius:999px;
+}
+.hero-stats b{color:var(--accent);font-weight:600}
+
+/* ---------- Nav ---------- */
+nav{
+  position:sticky;top:0;z-index:100;
+  background:rgba(10,17,32,.85);backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+}
+nav .container{display:flex;gap:4px;overflow-x:auto;padding-top:10px;padding-bottom:10px}
+nav a{
+  color:var(--muted);text-decoration:none;font-size:13px;
+  padding:6px 12px;border-radius:8px;white-space:nowrap;
+  transition:all .18s;
+}
+nav a:hover{color:var(--text);background:var(--panel2)}
+
+/* ---------- Section ---------- */
+.section{padding:60px 0;position:relative;z-index:1;scroll-margin-top:56px}
+.section-head{margin-bottom:28px}
+.section-num{
+  display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:12px;
+  color:var(--accent);border:1px solid rgba(255,92,53,.4);
+  padding:2px 10px;border-radius:999px;margin-bottom:14px;letter-spacing:1px;
+}
+h2{font-size:24px;letter-spacing:-.5px;margin-bottom:8px}
+.section-head p{color:var(--muted);font-size:14.5px}
+
+/* ---------- 拓扑 Tab ---------- */
+.topo-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.topo-tab{
+  padding:9px 16px;border-radius:10px;cursor:pointer;
+  border:1px solid var(--border);background:var(--panel);
+  color:var(--muted);font-size:13.5px;font-family:inherit;
+  transition:all .2s;display:flex;align-items:center;gap:7px;
+}
+.topo-tab:hover{border-color:var(--accent);color:var(--text)}
+.topo-tab.active{
+  background:linear-gradient(135deg,rgba(255,92,53,.18),rgba(255,92,53,.05));
+  border-color:var(--accent);color:#fff;font-weight:600;
+}
+.topo-tab .ico{font-size:15px}
+
+.topo-desc{
+  font-size:13.5px;color:var(--muted);margin-bottom:18px;
+  padding:10px 16px;border-radius:9px;
+  background:rgba(255,255,255,.025);border:1px solid var(--border);
+}
+.topo-desc b{color:var(--accent);font-weight:600}
+
+/* ---------- 链条 ---------- */
+.chain-wrap{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+  padding:20px;border-radius:14px;
+  background:var(--panel);border:1px solid var(--border);
+  margin-bottom:22px;
+}
+.chain-item{display:flex;align-items:center;gap:6px}
+.concept-card{
+  padding:10px 14px;border-radius:10px;cursor:pointer;
+  border:1px solid var(--border);background:var(--panel2);
+  transition:all .2s;min-width:92px;
+}
+.concept-card:hover{
+  border-color:var(--accent);transform:translateY(-2px);
+  box-shadow:0 6px 16px rgba(0,0,0,.25);
+}
+.concept-card.active{
+  border-color:var(--accent);
+  background:rgba(255,92,53,.12);
+  box-shadow:0 0 0 1px var(--accent),0 6px 20px rgba(255,92,53,.18);
+}
+.concept-card .zh{font-size:13.5px;font-weight:600;display:block;line-height:1.3}
+.concept-card .en{
+  font-size:10.5px;color:var(--muted);display:block;
+  margin-top:2px;letter-spacing:.2px;
+}
+.chain-arrow{color:var(--border);font-size:13px;flex-shrink:0}
+
+/* ---------- 详情面板 ---------- */
+.detail-panel{
+  padding:26px 28px;border-radius:14px;
+  background:linear-gradient(135deg,var(--panel2),var(--panel));
+  border:1px solid var(--border);
+  border-left:3px solid var(--accent);
+  min-height:160px;
+}
+.detail-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.detail-zh{font-size:21px;font-weight:700}
+.detail-en{font-size:13.5px;color:var(--muted);letter-spacing:.3px}
+.cat-badge{
+  font-size:11px;padding:2px 10px;border-radius:999px;
+  letter-spacing:.5px;margin-left:auto;font-weight:600;
+}
+.detail-def{
+  font-size:14.5px;color:#c6d4e8;line-height:1.85;
+  margin:14px 0;padding:14px 16px;border-radius:10px;
+  background:rgba(255,255,255,.03);
+}
+.detail-why{
+  font-size:13.5px;color:var(--muted);line-height:1.75;
+  margin-bottom:18px;padding-left:14px;
+  border-left:2px solid var(--yellow);
+}
+.detail-why b{color:var(--yellow);font-weight:600}
+.detail-links{display:flex;flex-direction:column;gap:12px}
+.link-row{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.link-label{
+  font-size:12px;color:var(--muted);letter-spacing:.5px;
+  padding-top:5px;min-width:56px;font-weight:600;
+}
+.link-chips{display:flex;flex-wrap:wrap;gap:6px}
+.link-chip{
+  padding:5px 12px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--border);background:var(--panel);
+  color:var(--blue);font-size:12.5px;font-family:inherit;
+  transition:all .18s;
+}
+.link-chip:hover{
+  border-color:var(--accent);color:var(--accent);
+  background:rgba(255,92,53,.08);transform:translateY(-1px);
+}
+.link-none{font-size:12.5px;color:var(--muted);font-style:italic;padding-top:5px}
+
+/* ---------- 学习路径 ---------- */
+.path-tabs{display:flex;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.path-tab{
+  padding:12px 24px;border-radius:12px;cursor:pointer;
+  border:1px solid var(--border);background:var(--panel);
+  color:var(--muted);font-size:14.5px;font-family:inherit;
+  transition:all .2s;display:flex;flex-direction:column;align-items:flex-start;
+}
+.path-tab small{font-size:11px;color:var(--muted);letter-spacing:.5px;margin-top:2px}
+.path-tab:hover{border-color:var(--accent);color:var(--text)}
+.path-tab.active{
+  background:linear-gradient(135deg,rgba(255,92,53,.18),rgba(255,92,53,.05));
+  border-color:var(--accent);color:#fff;font-weight:600;
+}
+.path-tab.active small{color:#ffb8a3}
+
+.path-view{display:flex;flex-direction:column;gap:10px}
+.path-step{
+  padding:18px 22px;border-radius:12px;
+  background:var(--panel);border:1px solid var(--border);
+  transition:all .2s;
+}
+.path-step:hover{border-color:var(--accent);transform:translateX(4px)}
+.path-step-head{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+.path-step-num{
+  font-family:ui-monospace,Menlo,monospace;font-size:13px;font-weight:700;
+  color:var(--accent);background:rgba(255,92,53,.12);
+  padding:2px 9px;border-radius:999px;
+}
+.path-step-title{font-size:15px;font-weight:600}
+.path-step-note{font-size:12.5px;color:var(--muted);margin-left:auto}
+.path-chips{display:flex;flex-wrap:wrap;gap:6px}
+.path-chip{
+  padding:5px 11px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--border);background:var(--panel2);
+  color:#c6d4e8;font-size:12.5px;font-family:inherit;
+  transition:all .18s;
+}
+.path-chip:hover{
+  border-color:var(--accent);color:var(--accent);
+  background:rgba(255,92,53,.08);
+}
+
+/* ---------- 速查表 ---------- */
+.search-box{
+  width:100%;padding:13px 18px;border-radius:11px;
+  border:1px solid var(--border);background:var(--panel);
+  color:var(--text);font-size:14.5px;font-family:inherit;
+  margin-bottom:22px;outline:none;transition:all .2s;
+}
+.search-box:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,92,53,.12)}
+.search-box::placeholder{color:var(--muted)}
+
+.glossary-group{margin-bottom:26px}
+.glossary-cat{
+  font-size:12px;letter-spacing:1.5px;text-transform:uppercase;
+  color:var(--muted);margin-bottom:12px;font-weight:600;
+  display:flex;align-items:center;gap:8px;
+}
+.glossary-cat .dot{width:8px;height:8px;border-radius:50%}
+.glossary-grid{
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));
+  gap:10px;
+}
+.gloss-card{
+  padding:13px 16px;border-radius:11px;cursor:pointer;
+  border:1px solid var(--border);background:var(--panel);
+  transition:all .2s;
+}
+.gloss-card:hover{
+  border-color:var(--accent);transform:translateY(-2px);
+  background:var(--panel2);
+}
+.gloss-card .zh{font-size:14px;font-weight:600;display:block}
+.gloss-card .en{font-size:11px;color:var(--muted);display:block;margin-top:2px}
+.gloss-empty{
+  text-align:center;padding:40px;color:var(--muted);
+  font-size:14px;font-style:italic;
+}
+
+footer{
+  padding:48px 0 70px;text-align:center;color:var(--muted);
+  font-size:13px;border-top:1px solid var(--border);margin-top:40px;
+  position:relative;z-index:1;
+}
+footer b{color:var(--accent);font-weight:600}
+
+@media(max-width:640px){
+  .container{padding:0 16px}
+  .detail-panel{padding:20px}
+  .chain-wrap{padding:14px}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="container">
+    <div class="eyebrow">DATABRICKS · 数据概念拓扑</div>
+    <h1>Data 概念地图 ·<br>一环扣一环的学习网络</h1>
+    <p class="lead">
+      不是架构图，而是<strong>概念拓扑</strong>：把所有 Data 领域的专业名词按「存储 → 计算 → 摄入 → 建模 → 治理 → ML → 编排 → 并发」
+      组织成一条条<strong>环环相扣的链条</strong>。点一个概念，看它的上游和下游 ——
+      这样你学到的不是孤立术语，而是一张可推演的知识网。
+    </p>
+    <div class="hero-stats">
+      <span><b>56</b> 个核心概念</span>
+      <span><b>8</b> 条拓扑链</span>
+      <span><b>2</b> 条学习路径</span>
+      <span><b>上下游</b> 可跳转</span>
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="container">
+    <a href="#topology">01 概念拓扑</a>
+    <a href="#paths">02 学习路径</a>
+    <a href="#glossary">03 术语速查</a>
+  </div>
+</nav>
+
+<!-- ============ 01 概念拓扑 ============ -->
+<section id="topology" class="section">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-num">01</div>
+      <h2>概念拓扑：选一条链，逐个点亮</h2>
+      <p>点拓扑标签切换链条，点概念卡片看详情；详情里的上下游可以直接跳转。</p>
+    </div>
+
+    <div class="topo-tabs" id="topoTabs"></div>
+    <div class="topo-desc" id="topoDesc"></div>
+    <div class="chain-wrap" id="chainWrap"></div>
+    <div class="detail-panel" id="detailPanel"></div>
+  </div>
+</section>
+
+<!-- ============ 02 学习路径 ============ -->
+<section id="paths" class="section">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-num">02</div>
+      <h2>学习路径：按角色推荐顺序</h2>
+      <p>Data Engineer 和 Data Scientist 看到的是同一套概念，但学习顺序不同。</p>
+    </div>
+
+    <div class="path-tabs">
+      <button class="path-tab active" data-path="de">
+        Data Engineer<small>管道 · 可靠性 · 建模</small>
+      </button>
+      <button class="path-tab" data-path="ds">
+        Data Scientist<small>探索 · 特征 · 建模</small>
+      </button>
+    </div>
+
+    <div class="path-view" id="pathView"></div>
+  </div>
+</section>
+
+<!-- ============ 03 术语速查 ============ -->
+<section id="glossary" class="section">
+  <div class="container">
+    <div class="section-head">
+      <div class="section-num">03</div>
+      <h2>术语速查表</h2>
+      <p>按类别分组，支持搜索；点任意卡片跳回拓扑并选中。</p>
+    </div>
+
+    <input class="search-box" id="searchInput" type="text" placeholder="搜索中文或英文概念名…">
+    <div id="glossaryView"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="container">
+    先理解概念，再理解概念之间的关系，最后理解整个体系 —— 这就是从 <b>Data Engineer</b> 到 <b>Data Architect</b> 的过渡路径。
+  </div>
+</footer>
+
+<script>
+/* ============================================================
+   概念字典
+   ============================================================ */
+const concepts = {
+  /* ---------- 存储与格式 ---------- */
+  'object-storage': {
+    en: 'Object Storage', zh: '对象存储', cat: 'storage',
+    def: '廉价、无限扩展的非结构化存储（S3 / ADLS / GCS），是 Lakehouse 的物理底座。数据以对象形式存放，按量付费。',
+    why: '理解它才能明白为什么 Lakehouse 能存海量数据，以及为什么要治理小文件。',
+    up: [], down: ['parquet']
+  },
+  'parquet': {
+    en: 'Parquet', zh: '列式存储格式', cat: 'storage',
+    def: '列式压缩文件格式，按列存储并压缩编码，查询时只读需要的列，大幅减少 I/O。',
+    why: '它是 Delta Lake 和 Iceberg 的物理文件格式；不理解 Parquet 就读不懂表格式。',
+    up: ['object-storage'], down: ['table-format', 'partitioning']
+  },
+  'table-format': {
+    en: 'Table Format', zh: '开放表格式', cat: 'storage',
+    def: '在 Parquet 之上加一层元数据，定义表结构、版本、分区、文件清单。代表：Delta Lake、Apache Iceberg、Apache Hudi。',
+    why: 'Parquet 只是文件；表格式才让「表」具备 ACID、时间旅行、模式演化。',
+    up: ['parquet'], down: ['delta-lake', 'iceberg', 'schema-evolution']
+  },
+  'delta-lake': {
+    en: 'Delta Lake', zh: 'Delta Lake', cat: 'storage',
+    def: 'Databricks 默认的开放表格式，通过事务日志提供 ACID 保证，与 Spark 深度集成，支持时间旅行和模式演化。',
+    why: 'Databricks 内默认且推荐格式，提供最强事务保证与性能优化。',
+    up: ['table-format'], down: ['transaction-log', 'uniform']
+  },
+  'iceberg': {
+    en: 'Apache Iceberg', zh: 'Apache Iceberg', cat: 'storage',
+    def: '开放表格式，主打跨引擎互操作，Snowflake / Trino / Spark / Flink 都能读写同一张表。',
+    why: '当数据需要被 Databricks 之外的引擎共享时，Iceberg 是通用语言。',
+    up: ['table-format'], down: ['metadata']
+  },
+  'uniform': {
+    en: 'UniForm', zh: 'UniForm', cat: 'storage',
+    def: 'Delta 的互操作层：自动为 Delta 表生成 Iceberg 格式的元数据，让外部引擎能读同一份数据。',
+    why: '两全方案：保留 Delta 的性能优势，同时让外部引擎可读。',
+    up: ['delta-lake', 'iceberg'], down: []
+  },
+  'transaction-log': {
+    en: 'Transaction Log', zh: '事务日志', cat: 'storage',
+    def: 'Delta Lake 在 _delta_log 目录维护的有序记录，每次提交追加一条 JSON，指向新的数据文件。',
+    why: 'ACID 的核心实现机制：只有日志提交成功，新数据才对读者可见。',
+    up: ['delta-lake'], down: ['acid', 'time-travel']
+  },
+  'acid': {
+    en: 'ACID', zh: '事务保证', cat: 'storage',
+    def: 'Atomicity（原子性）/ Consistency（一致性）/ Isolation（隔离性）/ Durability（持久性）—— 事务的四个保证。',
+    why: '没有 ACID，并发写入就会产生脏读、丢失更新。Lakehouse 能替代数据仓库，靠的就是它。',
+    up: ['transaction-log'], down: ['optimistic-concurrency', 'snapshot-isolation']
+  },
+  'time-travel': {
+    en: 'Time Travel', zh: '时间旅行', cat: 'storage',
+    def: '可以查询表的历史版本（按版本号或时间戳），用于审计、复现实验、回滚。',
+    why: 'Data Scientist 复现实验、Data Engineer 排查问题时必备能力。',
+    up: ['transaction-log'], down: []
+  },
+  'schema-evolution': {
+    en: 'Schema Evolution', zh: '模式演化', cat: 'storage',
+    def: '表结构变更（加列、改类型）时，不破坏旧数据和旧管道。',
+    why: '新特征上线、业务字段变化时，模式演化保证管道不断。',
+    up: ['table-format'], down: ['data-contract']
+  },
+  'partitioning': {
+    en: 'Partitioning', zh: '分区', cat: 'storage',
+    def: '按字段（如日期）把数据拆成目录，查询时只读相关分区，大幅减少扫描。',
+    why: '分区策略直接影响查询性能和存储成本。',
+    up: ['parquet'], down: ['small-files']
+  },
+  'small-files': {
+    en: 'Small Files Problem', zh: '小文件问题', cat: 'storage',
+    def: '大量小文件导致元数据开销、调度开销暴增，查询变慢。',
+    why: '流式写入、频繁小批写入的常见坑，需要 OPTIMIZE / 合并。',
+    up: ['partitioning'], down: []
+  },
+  'metadata': {
+    en: 'Metadata', zh: '元数据', cat: 'storage',
+    def: '描述数据的数据：schema、分区、文件清单、统计信息。',
+    why: '元数据是表格式的灵魂；治理、血缘、查询优化都依赖它。',
+    up: ['iceberg'], down: ['unity-catalog', 'lineage']
+  },
+
+  /* ---------- 计算 ---------- */
+  'distributed-compute': {
+    en: 'Distributed Compute', zh: '分布式计算', cat: 'compute',
+    def: '把计算任务拆到多台机器并行执行，用横向扩展处理海量数据。',
+    why: '单机 pandas 处理不了 TB 级数据；分布式计算是数据工程的基石。',
+    up: [], down: ['spark']
+  },
+  'spark': {
+    en: 'Apache Spark', zh: 'Apache Spark', cat: 'compute',
+    def: '分布式计算引擎，支持批处理、流处理、SQL、ML。Databricks 平台构建在其之上。',
+    why: 'Databricks 的一切计算都跑在 Spark 上。',
+    up: ['distributed-compute'], down: ['rdd', 'dataframe', 'spark-sql']
+  },
+  'rdd': {
+    en: 'RDD', zh: '弹性分布式数据集', cat: 'compute',
+    def: 'Spark 最底层的抽象：不可变、可分区的分布式对象集合。',
+    why: '理解 RDD 能理解 Spark 的容错（血缘）和惰性求值；日常多用 DataFrame。',
+    up: ['spark'], down: ['dataframe']
+  },
+  'dataframe': {
+    en: 'DataFrame', zh: 'DataFrame', cat: 'compute',
+    def: '带 schema 的分布式表，Spark 的高层 API，支持 SQL 式操作和 Catalyst 优化。',
+    why: 'PySpark 和 Spark SQL 的共同抽象，日常开发的主入口。',
+    up: ['rdd'], down: ['catalyst', 'pyspark']
+  },
+  'catalyst': {
+    en: 'Catalyst Optimizer', zh: 'Catalyst 优化器', cat: 'compute',
+    def: 'Spark 的查询优化器：逻辑计划 → 优化 → 物理计划，自动选择最优执行策略。',
+    why: '为什么 DataFrame 比手写循环快？因为 Catalyst 帮你优化了。',
+    up: ['dataframe'], down: ['lazy-evaluation']
+  },
+  'lazy-evaluation': {
+    en: 'Lazy Evaluation', zh: '延迟评估', cat: 'compute',
+    def: '转换操作不立即执行，直到遇到 action（collect / write）才触发计算。',
+    why: 'Spark 能在全局视角优化执行计划；理解它才能排查性能问题。',
+    up: ['catalyst'], down: []
+  },
+  'pyspark': {
+    en: 'PySpark', zh: 'PySpark', cat: 'compute',
+    def: 'Spark 的 Python API，用 Python 写分布式转换逻辑。',
+    why: 'Data Engineer / Data Scientist 的主力工具；业务逻辑复杂时首选。',
+    up: ['dataframe'], down: []
+  },
+  'spark-sql': {
+    en: 'Spark SQL', zh: 'Spark SQL', cat: 'compute',
+    def: '用 SQL 查询分布式数据，底层与 DataFrame 共享 Catalyst 优化器。',
+    why: '声明式、易读；BI 和数据分析的主力语言。',
+    up: ['spark'], down: ['sql-warehouse']
+  },
+  'sql-warehouse': {
+    en: 'SQL Warehouse', zh: 'SQL 仓库', cat: 'compute',
+    def: 'Databricks 的云原生 SQL 计算集群，专为 BI 查询优化。',
+    why: 'BI 报表、即席查询的入口；与 Spark 集群分离，成本可控。',
+    up: ['spark-sql'], down: []
+  },
+
+  /* ---------- 摄入 ---------- */
+  'batch': {
+    en: 'Batch Processing', zh: '批处理', cat: 'ingestion',
+    def: '按固定周期（每小时 / 每天）处理一批数据。',
+    why: '绝大多数企业数据管道仍是批处理；简单、可靠、易调试。',
+    up: [], down: ['auto-loader']
+  },
+  'streaming': {
+    en: 'Streaming', zh: '流处理', cat: 'ingestion',
+    def: '数据到达即处理，延迟从秒到毫秒级。',
+    why: '实时风控、实时推荐、实时监控的基础。',
+    up: [], down: ['kafka', 'structured-streaming']
+  },
+  'kafka': {
+    en: 'Apache Kafka', zh: 'Kafka', cat: 'ingestion',
+    def: '分布式消息队列，流式数据的常见来源和缓冲。',
+    why: '流处理管道的事实标准消息系统。',
+    up: ['streaming'], down: ['structured-streaming']
+  },
+  'structured-streaming': {
+    en: 'Structured Streaming', zh: 'Structured Streaming', cat: 'ingestion',
+    def: 'Spark 的流处理 API，用 DataFrame 写流式逻辑，批流统一。',
+    why: '同一套 DataFrame 代码既能跑批也能跑流。',
+    up: ['streaming', 'kafka', 'spark'], down: ['idempotency']
+  },
+  'auto-loader': {
+    en: 'Auto Loader', zh: 'Auto Loader', cat: 'ingestion',
+    def: 'Databricks 的增量文件摄入工具，自动发现新文件、维护已处理清单。',
+    why: '文件落地对象存储后的标准摄入方式，替代手写目录扫描。',
+    up: ['batch'], down: ['idempotency']
+  },
+  'cdc': {
+    en: 'CDC (Change Data Capture)', zh: '变更数据捕获', cat: 'ingestion',
+    def: '捕获源数据库的增删改变更（如 Debezium），增量同步到 Lakehouse。',
+    why: '避免全量抽数，降低源库压力，保证数据实时性。',
+    up: ['streaming'], down: ['idempotency']
+  },
+  'idempotency': {
+    en: 'Idempotency', zh: '幂等性', cat: 'ingestion',
+    def: '同一操作执行多次，结果与执行一次相同。',
+    why: '管道重跑不产生重复数据的前提；DE 的核心工程素养。',
+    up: ['structured-streaming', 'auto-loader', 'cdc'], down: []
+  },
+
+  /* ---------- 建模与分层 ---------- */
+  'oltp': {
+    en: 'OLTP', zh: '联机事务处理', cat: 'modeling',
+    def: '面向业务交易的系统（如订单、账户），高并发、小事务、行存储。',
+    why: '企业数据的源头；OLTP 数据进入 Lakehouse 需要建模。',
+    up: [], down: ['data-warehouse']
+  },
+  'olap': {
+    en: 'OLAP', zh: '联机分析处理', cat: 'modeling',
+    def: '面向分析查询的系统，大扫描、聚合、列存储。',
+    why: 'BI 和分析场景的典型负载。',
+    up: [], down: ['data-warehouse']
+  },
+  'data-warehouse': {
+    en: 'Data Warehouse', zh: '数据仓库', cat: 'modeling',
+    def: '为分析优化的集中式存储，结构化、Schema-on-Write。',
+    why: '传统分析架构的核心；理解它才能明白 Lakehouse 解决了什么问题。',
+    up: ['oltp', 'olap'], down: ['lakehouse']
+  },
+  'data-lake': {
+    en: 'Data Lake', zh: '数据湖', cat: 'modeling',
+    def: '存原始数据的廉价存储，Schema-on-Read，灵活但容易变成「数据沼泽」。',
+    why: '湖仓一体的前身；理解其缺点才能理解 Lakehouse 的价值。',
+    up: ['object-storage'], down: ['lakehouse']
+  },
+  'lakehouse': {
+    en: 'Lakehouse', zh: '湖仓一体', cat: 'modeling',
+    def: '在数据湖之上用开放表格式加事务保证，兼具湖的灵活和仓的可靠。',
+    why: 'Databricks 的核心架构理念；一份数据同时服务 BI 和 ML。',
+    up: ['data-warehouse', 'data-lake'], down: ['medallion']
+  },
+  'medallion': {
+    en: 'Medallion Architecture', zh: '奖章分层架构', cat: 'modeling',
+    def: 'Bronze（原始）→ Silver（清洗）→ Gold（聚合）三层数据组织方式。',
+    why: 'Databricks 推荐的分层范式；让数据质量逐层递进。',
+    up: ['lakehouse'], down: ['bronze', 'silver', 'gold']
+  },
+  'bronze': {
+    en: 'Bronze', zh: '青铜层', cat: 'modeling',
+    def: '原始数据落地层，保留源格式，尽量不改动。',
+    why: '数据的第一站，保证可追溯、可重放。',
+    up: ['medallion'], down: ['silver']
+  },
+  'silver': {
+    en: 'Silver', zh: '白银层', cat: 'modeling',
+    def: '清洗、去重、标准化后的数据，面向分析和建模。',
+    why: '数据质量的关键层；Data Scientist 主要在这层做特征。',
+    up: ['bronze'], down: ['gold', 'feature-store']
+  },
+  'gold': {
+    en: 'Gold', zh: '黄金层', cat: 'modeling',
+    def: '面向业务场景的聚合表、指标表，直接服务 BI 和报表。',
+    why: '业务消费的最终层；数据产品化的出口。',
+    up: ['silver', 'star-schema'], down: []
+  },
+  'star-schema': {
+    en: 'Star Schema', zh: '星型模型', cat: 'modeling',
+    def: '事实表 + 维度表的建模方式，查询简单高效。',
+    why: '数据仓库和 Gold 层的经典建模方法。',
+    up: ['data-warehouse'], down: ['gold']
+  },
+  'data-contract': {
+    en: 'Data Contract', zh: '数据契约', cat: 'modeling',
+    def: '数据生产者与消费者之间的正式约定：schema、语义、SLA。',
+    why: '跨团队数据协作的护栏；避免上游改 schema 下游崩溃。',
+    up: ['schema-evolution'], down: ['data-quality']
+  },
+
+  /* ---------- 治理 ---------- */
+  'unity-catalog': {
+    en: 'Unity Catalog', zh: 'Unity Catalog', cat: 'governance',
+    def: 'Databricks 的统一元数据与权限治理层，管理表、文件、模型、权限、血缘。',
+    why: '企业级治理的核心；没有它，权限和血缘就是碎片化的。',
+    up: ['metadata'], down: ['lineage', 'rbac']
+  },
+  'lineage': {
+    en: 'Data Lineage', zh: '数据血缘', cat: 'governance',
+    def: '记录数据从源到消费的全链路：谁读了谁、谁写了谁。',
+    why: '排查问题、影响分析、合规审计都靠血缘。',
+    up: ['unity-catalog', 'metadata'], down: []
+  },
+  'rbac': {
+    en: 'Access Control', zh: '访问控制', cat: 'governance',
+    def: '基于角色的权限控制，控制谁能看、谁能改哪些数据。',
+    why: '合规（GDPR）和安全的基本要求。',
+    up: ['unity-catalog'], down: []
+  },
+  'data-quality': {
+    en: 'Data Quality', zh: '数据质量', cat: 'governance',
+    def: '校验数据是否完整、准确、及时、一致，并在异常时告警。',
+    why: '垃圾进垃圾出；数据质量是数据可信的前提。',
+    up: ['data-contract'], down: ['expectations']
+  },
+  'expectations': {
+    en: 'Expectations', zh: '期望校验', cat: 'governance',
+    def: 'Delta Live Tables 中的数据质量规则，写入时自动校验。',
+    why: '把数据质量规则写进管道，而不是事后补救。',
+    up: ['data-quality', 'dlt'], down: []
+  },
+
+  /* ---------- ML ---------- */
+  'feature-store': {
+    en: 'Feature Store', zh: '特征存储', cat: 'ml',
+    def: '集中管理 ML 特征的仓库，保证训练和推理的特征一致。',
+    why: '避免训练 / 推理特征不一致导致的模型效果下降。',
+    up: ['silver'], down: ['model-training']
+  },
+  'model-training': {
+    en: 'Model Training', zh: '模型训练', cat: 'ml',
+    def: '用历史数据训练模型，调参、评估、迭代。',
+    why: 'Data Scientist 的核心工作。',
+    up: ['feature-store'], down: ['mlflow']
+  },
+  'mlflow': {
+    en: 'MLflow', zh: 'MLflow', cat: 'ml',
+    def: 'ML 生命周期管理：实验追踪、模型注册、部署。',
+    why: '让模型可复现、可管理、可上线。',
+    up: ['model-training'], down: ['inference']
+  },
+  'inference': {
+    en: 'Inference', zh: '模型推理', cat: 'ml',
+    def: '用训练好的模型对新数据做预测，分为批推理和在线推理。',
+    why: '模型产生业务价值的环节。',
+    up: ['mlflow'], down: []
+  },
+
+  /* ---------- 编排 ---------- */
+  'orchestration': {
+    en: 'Orchestration', zh: '编排', cat: 'orchestration',
+    def: '调度任务、管理依赖、重试、监控，让数据管道可靠运行。',
+    why: '管道不是单个脚本，而是有依赖的任务网络。',
+    up: [], down: ['dag', 'workflow']
+  },
+  'dag': {
+    en: 'DAG', zh: '有向无环图', cat: 'orchestration',
+    def: '用有向无环图描述任务依赖关系，决定执行顺序。',
+    why: '所有编排工具的核心抽象。',
+    up: ['orchestration'], down: ['workflow']
+  },
+  'workflow': {
+    en: 'Databricks Workflows', zh: 'Workflows', cat: 'orchestration',
+    def: 'Databricks 原生的任务编排服务，支持多任务 DAG、重试、告警。',
+    why: '在 Databricks 内编排管道的最直接方式。',
+    up: ['dag'], down: ['dlt']
+  },
+  'dlt': {
+    en: 'Delta Live Tables', zh: 'Delta Live Tables', cat: 'orchestration',
+    def: '声明式管道框架：定义表的转换逻辑和质量规则，自动编排、增量更新。',
+    why: '降低管道开发门槛，内置数据质量与依赖管理。',
+    up: ['workflow'], down: ['expectations']
+  },
+
+  /* ---------- 并发 ---------- */
+  'optimistic-concurrency': {
+    en: 'Optimistic Concurrency', zh: '乐观并发', cat: 'concurrency',
+    def: '读写不加锁，提交时检测冲突，冲突则重试或中止。',
+    why: 'Delta Lake 的并发模型；理解它才能理解并发写入冲突。',
+    up: ['acid'], down: ['snapshot-isolation', 'serializable']
+  },
+  'snapshot-isolation': {
+    en: 'Snapshot Isolation', zh: '快照隔离', cat: 'concurrency',
+    def: '读操作看到事务开始时的数据快照，不受并发写影响。',
+    why: 'Databricks 默认的读隔离级别。',
+    up: ['optimistic-concurrency'], down: []
+  },
+  'serializable': {
+    en: 'Serializable Isolation', zh: '可串行化隔离', cat: 'concurrency',
+    def: '最强隔离级别：并发事务的结果等同于串行执行。',
+    why: 'Databricks 写操作的默认隔离级别。',
+    up: ['optimistic-concurrency'], down: []
+  }
+};
+
+/* ============================================================
+   拓扑链定义
+   ============================================================ */
+const topologies = [
+  {
+    id: 'storage', name: '存储与格式', icon: '🗄️',
+    desc: '从对象存储到 ACID —— <b>数据如何落地、如何保证一致性</b>。',
+    chain: ['object-storage', 'parquet', 'table-format', 'delta-lake', 'iceberg', 'uniform', 'transaction-log', 'acid', 'time-travel', 'schema-evolution', 'partitioning', 'small-files', 'metadata']
+  },
+  {
+    id: 'compute', name: '计算', icon: '⚙️',
+    desc: '从分布式计算到 SQL —— <b>数据如何被处理</b>。',
+    chain: ['distributed-compute', 'spark', 'rdd', 'dataframe', 'catalyst', 'lazy-evaluation', 'pyspark', 'spark-sql', 'sql-warehouse']
+  },
+  {
+    id: 'ingestion', name: '摄入', icon: '🚚',
+    desc: '从批流到幂等 —— <b>数据如何进入 Lakehouse</b>。',
+    chain: ['batch', 'streaming', 'kafka', 'structured-streaming', 'auto-loader', 'cdc', 'idempotency']
+  },
+  {
+    id: 'modeling', name: '建模与分层', icon: '🏗️',
+    desc: '从 OLTP 到 Gold —— <b>数据如何被组织</b>。',
+    chain: ['oltp', 'olap', 'data-warehouse', 'data-lake', 'lakehouse', 'medallion', 'bronze', 'silver', 'gold', 'star-schema', 'data-contract']
+  },
+  {
+    id: 'governance', name: '治理', icon: '🛡️',
+    desc: '从元数据到合规 —— <b>数据如何被信任</b>。',
+    chain: ['unity-catalog', 'lineage', 'rbac', 'data-quality', 'expectations']
+  },
+  {
+    id: 'ml', name: '机器学习', icon: '🤖',
+    desc: '从特征到推理 —— <b>数据如何产生智能</b>。',
+    chain: ['feature-store', 'model-training', 'mlflow', 'inference']
+  },
+  {
+    id: 'orchestration', name: '编排', icon: '🔀',
+    desc: '从 DAG 到 DLT —— <b>管道如何可靠运行</b>。',
+    chain: ['orchestration', 'dag', 'workflow', 'dlt']
+  },
+  {
+    id: 'concurrency', name: '并发', icon: '🔒',
+    desc: '从乐观并发到隔离级别 —— <b>并发写入如何保证正确</b>。',
+    chain: ['acid', 'optimistic-concurrency', 'snapshot-isolation', 'serializable']
+  }
+];
+
+/* 概念 → 所属拓扑映射 */
+const conceptToTopo = {};
+topologies.forEach(t => {
+  t.chain.forEach(c => {
+    if (!conceptToTopo[c]) conceptToTopo[c] = [];
+    if (!conceptToTopo[c].includes(t.id)) conceptToTopo[c].push(t.id);
+  });
+});
+
+/* 类别颜色与名称 */
+const catColors = {
+  storage: '#58a6ff', compute: '#a371f7', ingestion: '#3fb950',
+  modeling: '#ff5c35', governance: '#f85149', ml: '#d29922',
+  orchestration: '#39c5cf', concurrency: '#db61a2'
+};
+const catNames = {
+  storage: '存储', compute: '计算', ingestion: '摄入', modeling: '建模',
+  governance: '治理', ml: '机器学习', orchestration: '编排', concurrency: '并发'
+};
+const catOrder = ['storage', 'compute', 'ingestion', 'modeling', 'governance', 'ml', 'orchestration', 'concurrency'];
+
+/* ============================================================
+   状态
+   ============================================================ */
+let currentTopo = 'storage';
+let currentConcept = 'object-storage';
+
+/* ============================================================
+   渲染：拓扑标签
+   ============================================================ */
+function renderTopoTabs() {
+  document.getElementById('topoTabs').innerHTML = topologies.map(t => `
+    <button class="topo-tab ${t.id === currentTopo ? 'active' : ''}" data-topo="${t.id}">
+      <span class="ico">${t.icon}</span>${t.name}
+    </button>
+  `).join('');
+
+  document.querySelectorAll('.topo-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      currentTopo = btn.dataset.topo;
+      const topo = topologies.find(t => t.id === currentTopo);
+      currentConcept = topo.chain[0];
+      renderAll();
+    });
+  });
+}
+
+/* ============================================================
+   渲染：拓扑描述
+   ============================================================ */
+function renderTopoDesc() {
+  const topo = topologies.find(t => t.id === currentTopo);
+  document.getElementById('topoDesc').innerHTML = `${topo.icon} ${topo.name}拓扑 —— ${topo.desc}`;
+}
+
+/* ============================================================
+   渲染：链条
+   ============================================================ */
+function renderChain() {
+  const topo = topologies.find(t => t.id === currentTopo);
+  const wrap = document.getElementById('chainWrap');
+
+  wrap.innerHTML = topo.chain.map((id, idx) => {
+    const c = concepts[id];
+    const isLast = idx === topo.chain.length - 1;
+    return `
+      <div class="chain-item">
+        <div class="concept-card ${id === currentConcept ? 'active' : ''}" data-concept="${id}">
+          <span class="zh">${c.zh}</span>
+          <span class="en">${c.en}</span>
+        </div>
+        ${isLast ? '' : '<span class="chain-arrow">→</span>'}
+      </div>
+    `;
+  }).join('');
+
+  wrap.querySelectorAll('.concept-card').forEach(card => {
+    card.addEventListener('click', () => selectConcept(card.dataset.concept));
+  });
+}
+
+/* ============================================================
+   渲染：详情面板
+   ============================================================ */
+function renderDetail() {
+  const c = concepts[currentConcept];
+  const color = catColors[c.cat];
+  const catName = catNames[c.cat];
+
+  const makeLinks = (ids) => {
+    if (!ids || ids.length === 0) return '<span class="link-none">无（这是链条起点 / 终点）</span>';
+    return ids.map(id => {
+      const target = concepts[id];
+      if (!target) return '';
+      return `<button class="link-chip" data-link="${id}">${target.zh}</button>`;
+    }).join('');
+  };
+
+  document.getElementById('detailPanel').innerHTML = `
+    <div class="detail-head">
+      <span class="detail-zh">${c.zh}</span>
+      <span class="detail-en">${c.en}</span>
+      <span class="cat-badge" style="background:${color}22;color:${color}">${catName}</span>
+    </div>
+    <div class="detail-def">${c.def}</div>
+    <div class="detail-why"><b>💡 为什么重要：</b>${c.why}</div>
+    <div class="detail-links">
+      <div class="link-row">
+        <span class="link-label">← 上游</span>
+        <div class="link-chips">${makeLinks(c.up)}</div>
+      </div>
+      <div class="link-row">
+        <span class="link-label">下游 →</span>
+        <div class="link-chips">${makeLinks(c.down)}</div>
+      </div>
+    </div>
+  `;
+
+  document.querySelectorAll('.link-chip').forEach(btn => {
+    btn.addEventListener('click', () => selectConcept(btn.dataset.link));
+  });
+}
+
+/* ============================================================
+   选择概念（跨拓扑跳转）
+   ============================================================ */
+function selectConcept(id) {
+  if (!concepts[id]) return;
+  const topos = conceptToTopo[id] || [];
+  if (!topos.includes(currentTopo)) {
+    currentTopo = topos[0] || currentTopo;
+  }
+  currentConcept = id;
+  renderAll();
+
+  const panel = document.getElementById('detailPanel');
+  if (panel) {
+    panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+/* ============================================================
+   总渲染
+   ============================================================ */
+function renderAll() {
+  renderTopoTabs();
+  renderTopoDesc();
+  renderChain();
+  renderDetail();
+}
+
+/* ============================================================
+   学习路径
+   ============================================================ */
+const paths = {
+  de: {
+    title: 'Data Engineer 学习路径',
+    note: '从底层到上层，先把存储和计算吃透',
+    steps: [
+      { topo: 'storage', note: '数据如何存储与保证一致性' },
+      { topo: 'compute', note: '数据如何被分布式处理' },
+      { topo: 'ingestion', note: '数据如何可靠地进入平台' },
+      { topo: 'modeling', note: '数据如何分层与建模' },
+      { topo: 'governance', note: '数据如何被信任与治理' },
+      { topo: 'orchestration', note: '管道如何调度与运行' }
+    ]
+  },
+  ds: {
+    title: 'Data Scientist 学习路径',
+    note: '从 Delta Lake 到特征工程，再到模型上线',
+    steps: [
+      { topo: 'storage', note: '重点：Delta Lake、时间旅行、模式演化' },
+      { topo: 'compute', note: '重点：DataFrame、PySpark、Catalyst' },
+      { topo: 'modeling', note: '重点：Silver / Gold 分层与数据契约' },
+      { topo: 'ml', note: '重点：特征存储、训练、MLflow、推理' },
+      { topo: 'governance', note: '重点：Unity Catalog 与血缘' }
+    ]
+  }
+};
+
+let currentPath = 'de';
+
+function renderPath() {
+  const p = paths[currentPath];
+  const view = document.getElementById('pathView');
+
+  view.innerHTML = p.steps.map((s, idx) => {
+    const topo = topologies.find(t => t.id === s.topo);
+    return `
+      <div class="path-step">
+        <div class="path-step-head">
+          <span class="path-step-num">${String(idx + 1).padStart(2, '0')}</span>
+          <span class="path-step-title">${topo.icon} ${topo.name}</span>
+          <span class="path-step-note">${s.note}</span>
+        </div>
+        <div class="path-chips">
+          ${topo.chain.map(id => `<button class="path-chip" data-concept="${id}">${concepts[id].zh}</button>`).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  view.querySelectorAll('.path-chip').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectConcept(btn.dataset.concept);
+      document.getElementById('topology').scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+}
+
+document.querySelectorAll('.path-tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.path-tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentPath = btn.dataset.path;
+    renderPath();
+  });
+});
+
+/* ============================================================
+   术语速查
+   ============================================================ */
+function renderGlossary(query = '') {
+  const q = query.trim().toLowerCase();
+  const view = document.getElementById('glossaryView');
+
+  let html = '';
+  let total = 0;
+
+  catOrder.forEach(cat => {
+    const items = Object.entries(concepts).filter(([id, c]) => {
+      if (c.cat !== cat) return false;
+      if (!q) return true;
+      return c.zh.toLowerCase().includes(q) ||
+             c.en.toLowerCase().includes(q) ||
+             c.def.toLowerCase().includes(q);
+    });
+    if (items.length === 0) return;
+    total += items.length;
+
+    html += `
+      <div class="glossary-group">
+        <div class="glossary-cat">
+          <span class="dot" style="background:${catColors[cat]}"></span>
+          ${catNames[cat]} · ${items.length}
+        </div>
+        <div class="glossary-grid">
+          ${items.map(([id, c]) => `
+            <div class="gloss-card" data-concept="${id}">
+              <span class="zh">${c.zh}</span>
+              <span class="en">${c.en}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  });
+
+  if (total === 0) {
+    html = '<div class="gloss-empty">没有找到匹配「' + query + '」的概念。</div>';
+  }
+
+  view.innerHTML = html;
+
+  view.querySelectorAll('.gloss-card').forEach(card => {
+    card.addEventListener('click', () => {
+      selectConcept(card.dataset.concept);
+      document.getElementById('topology').scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+}
+
+document.getElementById('searchInput').addEventListener('input', e => {
+  renderGlossary(e.target.value);
+});
+
+/* ============================================================
+   初始化
+   ============================================================ */
+renderAll();
+renderPath();
+renderGlossary();
+</script>
+</body>
+</html>

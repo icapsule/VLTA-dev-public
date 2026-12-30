@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Databricks 架构师入门 · 交互式全景</title>
+<style>
+  :root{
+    --bg:#0a0e1a; --panel:#121a2e; --panel2:#0e1526; --border:#22304f;
+    --text:#e6ecff; --muted:#8b9bc4; --accent:#ff5a3c; --accent2:#35d0ba;
+    --accent3:#7c8cff; --ok:#3ddc84; --warn:#ffb84d;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;line-height:1.75;overflow-x:hidden;-webkit-font-smoothing:antialiased;}
+  body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background:radial-gradient(800px circle at 12% 8%,rgba(255,90,60,.10),transparent 60%),radial-gradient(800px circle at 88% 20%,rgba(124,140,255,.10),transparent 60%),radial-gradient(700px circle at 50% 95%,rgba(53,208,186,.07),transparent 60%);}
+  .wrap{position:relative;z-index:1;max-width:1020px;margin:0 auto;padding:0 24px;}
+
+  nav{position:fixed;top:0;left:0;right:0;z-index:50;background:rgba(10,14,26,.8);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--border);}
+  .nav-inner{max-width:1020px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:14px;}
+  .nav-logo{font-weight:800;font-size:14px;letter-spacing:.3px;background:linear-gradient(90deg,var(--accent),var(--accent3));-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap;}
+  .nav-dots{display:flex;gap:6px;flex:1;justify-content:flex-end;flex-wrap:wrap;}
+  .nav-dots a{width:22px;height:6px;border-radius:3px;background:#24304d;transition:all .25s;display:block;}
+  .nav-dots a:hover{background:var(--muted);transform:scaleY(1.6);}
+  .nav-dots a.active{background:var(--accent);}
+  .progressbar{position:absolute;bottom:-1px;left:0;height:2px;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent3));transition:width .1s linear;}
+
+  section{padding:92px 0;position:relative;}
+  section + section{border-top:1px solid rgba(34,48,79,.55);}
+  .sec-num{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,rgba(255,90,60,.18),rgba(124,140,255,.18));border:1px solid var(--border);font-family:var(--mono);font-size:14px;color:var(--accent);margin-bottom:14px;}
+  h2{font-size:clamp(24px,3.4vw,34px);margin:0 0 12px;letter-spacing:-.5px;line-height:1.3;}
+  h3{font-size:19px;margin:34px 0 12px;color:#c8d4f5;}
+  p{color:#c2cdea;margin:0 0 16px;}
+  .lead{font-size:17px;color:#d3dcf5;}
+  strong{color:#fff;font-weight:700;}
+  .muted{color:var(--muted);font-size:14.5px;}
+  code{font-family:var(--mono);font-size:.9em;background:rgba(124,140,255,.12);color:#a9b8ff;padding:2px 6px;border-radius:5px;}
+  pre{font-family:var(--mono);font-size:13.5px;line-height:1.65;background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:18px;overflow-x:auto;margin:0;color:#cdd8f7;}
+  pre .kw{color:#ff7a5c;} pre .fn{color:#7c8cff;} pre .str{color:#35d0ba;} pre .cm{color:#5d6b8f;}
+
+  .hero{padding:150px 0 90px;}
+  .hero h1{font-size:clamp(32px,5.4vw,52px);line-height:1.15;margin:0 0 22px;letter-spacing:-1.5px;}
+  .hero h1 .grad{background:linear-gradient(100deg,var(--accent) 10%,var(--accent3) 55%,var(--accent2) 90%);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .hero p{font-size:18px;max-width:660px;color:#b9c6e8;}
+  .hero-cta{display:inline-flex;align-items:center;gap:10px;margin-top:26px;padding:13px 26px;border-radius:12px;text-decoration:none;background:linear-gradient(135deg,var(--accent),#ff7f5c);color:#160b06;font-weight:800;font-size:15px;transition:all .2s;box-shadow:0 8px 30px rgba(255,90,60,.25);}
+  .hero-cta:hover{transform:translateY(-2px);box-shadow:0 12px 40px rgba(255,90,60,.38);}
+  .hero-meta{display:flex;gap:28px;margin-top:44px;flex-wrap:wrap;font-family:var(--mono);font-size:12.5px;color:var(--muted);}
+  .hero-meta b{display:block;color:var(--text);font-size:22px;font-family:system-ui;margin-bottom:2px;}
+
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:16px;padding:22px;}
+  .card-label{font-family:var(--mono);font-size:11.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin-bottom:12px;}
+  .grid-2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;}
+  .grid-3{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px;}
+
+  .callout{background:linear-gradient(135deg,rgba(124,140,255,.10),rgba(53,208,186,.07));border:1px solid var(--border);border-left:3px solid var(--accent3);border-radius:0 14px 14px 0;padding:18px 20px;margin:22px 0;}
+  .callout .ttl{font-weight:800;color:#fff;margin-bottom:6px;font-size:15px;}
+  .callout p{margin:0;font-size:14.5px;color:#c2cdea;}
+
+  button{background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:11px 20px;font-size:14px;font-family:inherit;cursor:pointer;transition:all .2s;font-weight:600;}
+  button:hover:not(:disabled){border-color:var(--accent);color:#fff;background:rgba(255,90,60,.10);}
+  button:disabled{opacity:.35;cursor:not-allowed;}
+  button.primary{background:linear-gradient(135deg,var(--accent),#ff7f5c);color:#160b06;border-color:transparent;}
+  button.primary:hover:not(:disabled){background:linear-gradient(135deg,#ff6d52,#ff9a7a);color:#160b06;}
+  button.ghost{background:transparent;}
+  button.small{padding:7px 14px;font-size:13px;}
+
+  .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;}
+  .tab{padding:9px 18px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);color:var(--muted);cursor:pointer;font-size:14px;font-weight:600;transition:all .2s;}
+  .tab:hover{color:var(--text);}
+  .tab.active{background:linear-gradient(135deg,rgba(255,90,60,.18),rgba(124,140,255,.18));color:#fff;border-color:var(--accent);}
+  .tab-panel{display:none;}
+  .tab-panel.active{display:block;animation:fade .3s ease;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease;}
+  .reveal.in{opacity:1;transform:none;}
+
+  /* 落地路径 */
+  .path{display:flex;flex-direction:column;gap:0;margin:20px 0;}
+  .path-step{display:flex;gap:16px;align-items:flex-start;padding:14px 0;border-bottom:1px solid rgba(34,48,79,.45);}
+  .path-step:last-child{border-bottom:none;}
+  .path-num{flex-shrink:0;width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:13px;font-weight:700;background:var(--panel2);border:1px solid var(--border);color:var(--muted);transition:all .4s;}
+  .path-step.done .path-num{background:rgba(61,220,132,.2);border-color:var(--ok);color:var(--ok);}
+  .path-step.current .path-num{background:rgba(255,90,60,.2);border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 3px rgba(255,90,60,.15);}
+  .path-body{flex:1;min-width:0;}
+  .path-title{font-weight:700;font-size:15px;margin-bottom:4px;}
+  .path-desc{font-size:13.5px;color:var(--muted);}
+  .path-detail{font-size:13px;color:#a8b6db;margin-top:6px;display:none;}
+  .path-step.current .path-detail,.path-step.done .path-detail{display:block;}
+  .path-actions{margin-top:10px;display:flex;gap:8px;flex-wrap:wrap;}
+
+  /* 架构层 */
+  .arch-stack{display:flex;flex-direction:column;gap:8px;margin:22px 0;}
+  .arch-layer{border-radius:12px;padding:16px 20px;border:1px solid var(--border);background:var(--panel);transition:all .3s;cursor:pointer;}
+  .arch-layer:hover{border-color:var(--accent3);}
+  .arch-layer .lt{font-weight:800;font-size:15px;margin-bottom:2px;display:flex;align-items:center;gap:8px;}
+  .arch-layer .ld{font-size:13px;color:var(--muted);}
+  .arch-layer .dot{width:8px;height:8px;border-radius:50%;display:inline-block;}
+  .arch-layer[data-l="control"] .dot{background:var(--accent3);}
+  .arch-layer[data-l="compute"] .dot{background:var(--accent);}
+  .arch-layer[data-l="storage"] .dot{background:var(--accent2);}
+  .arch-layer[data-l="governance"] .dot{background:var(--warn);}
+  .arch-detail{margin-top:14px;padding:16px;background:var(--panel2);border-radius:12px;border:1px dashed var(--border);font-size:14px;color:#c2cdea;display:none;}
+  .arch-detail.show{display:block;animation:fade .3s ease;}
+  .arch-detail b{color:var(--accent2);}
+
+  /* UC 浏览器 */
+  .uc-tree{font-family:var(--mono);font-size:13.5px;line-height:2.1;}
+  .uc-node{padding:4px 10px;border-radius:7px;cursor:pointer;transition:background .2s;display:inline-block;}
+  .uc-node:hover{background:rgba(124,140,255,.15);}
+  .uc-node.sel{background:rgba(255,90,60,.18);color:var(--accent);}
+  .uc-indent{padding-left:22px;}
+  .uc-info{margin-top:14px;background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:16px;font-size:14px;min-height:70px;}
+  .uc-info .ut{font-weight:700;color:var(--accent2);margin-bottom:4px;}
+
+  /* Genie 对话 */
+  .chat{background:var(--panel2);border:1px solid var(--border);border-radius:16px;padding:18px;min-height:260px;display:flex;flex-direction:column;gap:12px;}
+  .chat-msg{max-width:88%;padding:10px 14px;border-radius:12px;font-size:14px;line-height:1.6;}
+  .chat-user{align-self:flex-end;background:rgba(124,140,255,.18);border:1px solid rgba(124,140,255,.3);color:#dbe4ff;}
+  .chat-genie{align-self:flex-start;background:var(--panel);border:1px solid var(--border);color:#c2cdea;}
+  .chat-genie .sql{font-family:var(--mono);font-size:12px;color:var(--accent2);background:rgba(53,208,186,.08);padding:8px 10px;border-radius:8px;margin-top:8px;white-space:pre-wrap;}
+  .chat-genie .viz{margin-top:8px;display:flex;gap:6px;align-items:flex-end;height:60px;}
+  .chat-genie .bar{flex:1;border-radius:4px 4px 0 0;background:linear-gradient(180deg,var(--accent),rgba(255,90,60,.4));transition:height .5s;}
+  .chat-input{display:flex;gap:8px;margin-top:14px;}
+  .chat-input input{flex:1;background:var(--panel);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:12px 14px;font-size:14px;font-family:inherit;outline:none;}
+  .chat-input input:focus{border-color:var(--accent3);box-shadow:0 0 0 3px rgba(124,140,255,.15);}
+  .suggest{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+  .suggest span{padding:6px 13px;border-radius:20px;border:1px solid var(--border);background:var(--panel2);font-size:12.5px;color:var(--muted);cursor:pointer;transition:all .2s;}
+  .suggest span:hover{border-color:var(--accent2);color:var(--accent2);}
+
+  /* Ontology */
+  .onto-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0;}
+  @media(max-width:700px){.onto-grid{grid-template-columns:1fr;}}
+  .onto-card{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:16px;}
+  .onto-card .ot{font-weight:700;font-size:14px;margin-bottom:6px;}
+  .onto-card .od{font-size:13px;color:var(--muted);}
+  .onto-card.modeled{border-left:3px solid var(--accent2);}
+  .onto-card.authoritative{border-left:3px solid var(--accent3);}
+
+  /* 技能地图 */
+  .skill-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin:18px 0;}
+  .skill{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:16px;transition:all .3s;cursor:pointer;}
+  .skill:hover{border-color:var(--accent3);transform:translateY(-2px);}
+  .skill .st{font-weight:700;font-size:14.5px;margin-bottom:4px;}
+  .skill .sd{font-size:13px;color:var(--muted);}
+  .skill .level{display:flex;gap:3px;margin-top:10px;}
+  .skill .level i{width:18px;height:5px;border-radius:3px;background:#1b2540;display:block;}
+  .skill .level i.on{background:var(--accent);}
+  .skill .deep{font-size:12.5px;color:#a8b6db;margin-top:10px;display:none;border-top:1px dashed var(--border);padding-top:10px;}
+  .skill.open .deep{display:block;}
+
+  /* 自测 */
+  .q{margin-bottom:26px;}
+  .q-title{font-weight:700;margin-bottom:12px;color:#dbe4ff;}
+  .opts{display:flex;flex-direction:column;gap:8px;}
+  .opt{padding:11px 16px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);cursor:pointer;font-size:14px;transition:all .2s;display:flex;align-items:center;gap:10px;}
+  .opt:hover:not(.locked){border-color:var(--accent3);transform:translateX(3px);}
+  .opt.correct{background:rgba(61,220,132,.13);border-color:var(--ok);color:#b9f5d0;}
+  .opt.wrong{background:rgba(255,90,60,.13);border-color:var(--accent);color:#ffc4b8;}
+  .opt.locked{cursor:default;}
+  .opt .mark{font-family:var(--mono);font-size:12px;color:var(--muted);min-width:16px;}
+
+  footer{padding:60px 0 80px;text-align:center;color:var(--muted);font-size:13.5px;border-top:1px solid var(--border);margin-top:40px;}
+
+  @media(max-width:640px){
+    section{padding:64px 0;}
+    .hero{padding:120px 0 60px;}
+    .nav-logo{font-size:12px;}
+    .nav-dots a{width:14px;}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="nav-logo">Databricks 架构师入门</div>
+    <div class="nav-dots" id="navDots"></div>
+  </div>
+  <div class="progressbar" id="progressbar"></div>
+</nav>
+
+<main>
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="s0">
+  <div class="wrap">
+    <div class="sec-num">00</div>
+    <h1>从<span class="grad">企业落地</span>，<br>理解 Databricks 的全貌</h1>
+    <p class="lead">上一个教程让你看到了 Spark 为什么存在。这一次，我们从一家公司决定“用 Databricks”的那一刻开始，走到你能像初级架构师一样思考：<strong>数据怎么流、权限怎么管、成本怎么控、AI 怎么接</strong>。</p>
+    <a href="#s1" class="hero-cta">进入架构师视角 ↓</a>
+    <div class="hero-meta">
+      <div><b>9</b>个交互模块</div>
+      <div><b>Unity Catalog / Genie / Ontology</b></div>
+      <div><b>~20</b>分钟</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S1 企业落地路径 ================= -->
+<section id="s1">
+  <div class="wrap reveal">
+    <div class="sec-num">01</div>
+    <h2>一家企业，是怎么开始用 Databricks 的？</h2>
+    <p class="lead">不是一上来就写 Spark 代码。真实的落地有一条<strong>阶段性路径</strong>，架构师的价值就是在每个阶段做出正确的决策。</p>
+
+    <div class="path" id="path">
+      <div class="path-step current" data-step="0">
+        <div class="path-num">1</div>
+        <div class="path-body">
+          <div class="path-title">明确边界与治理模型</div>
+          <div class="path-desc">先回答：谁拥有数据？权限集中还是联邦？</div>
+          <div class="path-detail">架构师要选择治理运营模型：<b>集中式</b>（强管控，适合金融/医疗）、<b>联邦式</b>（中央定标准，业务单元执行，多数组织的推荐起点）、<b>去中心化</b>（各业务独立）。这一步决定了后面 Unity Catalog 的目录结构和权限设计[reference:0]。</div>
+        </div>
+      </div>
+      <div class="path-step" data-step="1">
+        <div class="path-num">2</div>
+        <div class="path-body">
+          <div class="path-title">设计 Workspace 与计算策略</div>
+          <div class="path-desc">开发、预发、生产要不要分开？用 Serverless 还是经典集群？</div>
+          <div class="path-detail">生产级部署通常需要<b>独立的 workspace</b> 来隔离开发与生产，避免未测试的作业影响线上管道[reference:1]。计算选项包括 Serverless（免运维、弹性）、经典集群（可控 VM/库/运行时）、SQL 仓库（BI 专用）[reference:2]。</div>
+        </div>
+      </div>
+      <div class="path-step" data-step="2">
+        <div class="path-num">3</div>
+        <div class="path-body">
+          <div class="path-title">建立 Unity Catalog 治理层</div>
+          <div class="path-desc">给数据资产建“户口本”：目录 → Schema → 表/卷/模型。</div>
+          <div class="path-detail">Unity Catalog 是 Databricks 的中央治理层，采用<b>三级命名空间</b> <code>catalog.schema.object</code>。它管理的不只是表，还包括视图、卷（非表格数据）、函数、ML 模型，以及血缘、审计和权限[reference:3]。这一步是架构师工作中权重最高的设计决策之一。</div>
+        </div>
+      </div>
+      <div class="path-step" data-step="3">
+        <div class="path-num">4</div>
+        <div class="path-body">
+          <div class="path-title">接入数据，建立管道</div>
+          <div class="path-desc">从云存储、数据库、流式源把数据拉进来，按 Medallion 分层组织。</div>
+          <div class="path-detail">典型模式是 <b>Bronze（原始）→ Silver（清洗/关联）→ Gold（聚合/指标）</b>。管道工具包括 Auto Loader（增量文件接入）、Delta Live Tables / 声明式管道、Workflows 编排[reference:4]。</div>
+        </div>
+      </div>
+      <div class="path-step" data-step="4">
+        <div class="path-num">5</div>
+        <div class="path-body">
+          <div class="path-title">面向业务开放：SQL、BI、Genie</div>
+          <div class="path-desc">分析师用 SQL 仓库，业务用户用自然语言查询。</div>
+          <div class="path-detail">Genie Agent 让业务团队用自然语言提问，自动转成 SQL 并生成可视化[reference:5]。架构师需要配置好 Genie 的<b>知识库</b>（表/列描述、示例查询、业务指令），否则回答质量会不可靠[reference:6]。</div>
+        </div>
+      </div>
+      <div class="path-step" data-step="5">
+        <div class="path-num">6</div>
+        <div class="path-body">
+          <div class="path-title">接入 AI / ML 与语义层</div>
+          <div class="path-desc">模型训练、MLflow、以及 Unity Ontology 统一上下文。</div>
+          <div class="path-detail">Unity Ontology 把“建模知识”（通过 Unity Catalog semantics 定义的指标、域、认证）和“权威来源”结合起来，让 Genie 和其他 Agent 使用同一套业务定义，避免每个团队对“活跃客户”有不同理解[reference:7][reference:8]。</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="path-actions">
+      <button class="primary" id="pathNext" onclick="pathNext()">推进到下一阶段 →</button>
+      <button class="ghost small" onclick="pathReset()">重置</button>
+    </div>
+
+    <div class="callout">
+      <div class="ttl">架构师的第一课</div>
+      <p>落地顺序不是技术选型，而是<strong>治理模型 → 工作区与计算 → 目录设计 → 数据管道 → 消费层 → AI 上下文</strong>。顺序错了，后面每一步都会付出返工代价。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S2 平台全景架构 ================= -->
+<section id="s2">
+  <div class="wrap reveal">
+    <div class="sec-num">02</div>
+    <h2>Databricks 平台长什么样？</h2>
+    <p class="lead">把它理解成一个<strong>四层结构</strong>：治理层贯穿始终，控制层管“谁在什么环境做什么”，计算层提供算力，存储层存放数据。点击每一层看细节。</p>
+
+    <div class="arch-stack" id="archStack">
+      <div class="arch-layer" data-l="governance" data-detail="<b>Unity Catalog</b> 是贯穿全平台的治理层。它管理权限、血缘、审计、发现，并且跨格式（Delta/Iceberg/Parquet/CSV/JSON）、跨云、跨引擎工作[reference:9]。它让“谁能看什么数据”有一个统一的答案。">
+        <div class="lt"><span class="dot"></span>治理层 · Unity Catalog</div>
+        <div class="ld">权限 · 血缘 · 审计 · 发现 · 跨格式统一</div>
+      </div>
+      <div class="arch-layer" data-l="control" data-detail="<b>控制平面</b>包括 Databricks 管理的后端服务（Web 应用、账户管理、计费）。<b>Workspace</b> 是协作环境，组织 Notebook、集群、作业、仪表板。生产环境通常需要开发/预发/生产多个 workspace 隔离[reference:10][reference:11]。">
+        <div class="lt"><span class="dot"></span>控制层 · Workspace / 账户</div>
+        <div class="ld">协作环境 · 作业编排 · 计费 (DBU)</div>
+      </div>
+      <div class="arch-layer" data-l="compute" data-detail="<b>计算平面</b>是真正跑数据的地方。选项包括：<b>Serverless</b>（完全托管、弹性）、<b>经典集群</b>（Driver + Worker，可控配置）、<b>SQL 仓库</b>（BI 专用优化）。集群可以自动缩放，按负载增减 Worker[reference:12]。">
+        <div class="lt"><span class="dot"></span>计算层 · Clusters / SQL Warehouses</div>
+        <div class="ld">Serverless · 经典集群 · SQL 仓库 · 自动缩放</div>
+      </div>
+      <div class="arch-layer" data-l="storage" data-detail="底层是<b>云对象存储</b>（S3 / ADLS / GCS），上面架着 <b>Delta Lake</b>（事务、Schema 演进、时间旅行）和 <b>Apache Iceberg</b>（开放表格式）。Unity Catalog 可以同时治理两种格式，避免“格式孤岛”[reference:13]。">
+        <div class="lt"><span class="dot"></span>存储层 · Delta Lake / Iceberg / 云存储</div>
+        <div class="ld">开放格式 · ACID 事务 · 时间旅行</div>
+      </div>
+    </div>
+
+    <div class="arch-detail" id="archDetail">点击上面的任意一层，查看它具体包含什么。</div>
+
+    <div class="callout">
+      <div class="ttl">架构师视角</div>
+      <p>Databricks 的竞争力不在于某一个组件，而在于<strong>这四层被设计成协同工作</strong>：Unity Catalog 管所有层的数据资产，同一个计算引擎服务 ETL、SQL、ML 和流处理。这是“统一平台”的真正含义[reference:14]。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S3 Unity Catalog 深入 ================= -->
+<section id="s3">
+  <div class="wrap reveal">
+    <div class="sec-num">03</div>
+    <h2>Unity Catalog：整个平台的“户口本 + 保安”</h2>
+    <p class="lead">Unity Catalog（UC）是 Databricks 架构师<strong>必须最熟</strong>的组件。它用一套统一的对象模型，管理所有数据与 AI 资产。</p>
+
+    <h3>对象模型：三级命名空间</h3>
+    <p>点击下面对象树中的任意节点，看它是什么、能做什么。</p>
+
+    <div class="card" style="margin:18px 0;">
+      <div class="uc-tree">
+        <div><span class="uc-node sel" data-info="metastore|Metastore 是 Unity Catalog 的顶层容器，每个 Databricks 账户通常有一个（跨 workspace 共享）。它存储所有可保护对象的元数据和权限。Metastore 托管在 Databricks 控制平面中，是一个多租户服务[reference:15]。">📦 Metastore</span></div>
+        <div class="uc-indent"><span class="uc-node" data-info="catalog|Catalog 是 Metastore 下的第一级命名空间。你可以按业务域、环境或团队来划分 Catalog，比如 sales_catalog、marketing_catalog。Catalog 设计直接决定了数据资产的组织方式和访问边界[reference:16]。">└ 📁 Catalog</span></div>
+        <div class="uc-indent" style="padding-left:44px;"><span class="uc-node" data-info="schema|Schema（过去叫 Database）是 Catalog 下的第二级。它把相关的表、视图、卷、函数、模型组织在一起。典型用法是一个 schema 对应一个数据域或一个 Medallion 层（bronze/silver/gold）。">  └ 🗂️ Schema</span></div>
+        <div class="uc-indent" style="padding-left:66px;">
+          <span class="uc-node" data-info="table|Table 是结构化数据的核心对象。可以是<b>托管表</b>（UC 同时管治理和底层文件生命周期）或<b>外部表</b>（UC 只治理，文件在外部存储）[reference:17]。Delta 和 Iceberg 表都支持。">    ├ 📊 Table</span><br>
+          <span class="uc-node" data-info="volume|Volume 是非表格数据的容器，用来管理文件、图片、模型权重、原始日志等。它让 UC 的治理范围从“表”扩展到“任何文件”，这是统一治理的关键一步[reference:18]。">    ├ 📂 Volume</span><br>
+          <span class="uc-node" data-info="function|Function 是注册在 UC 中的自定义函数（SQL 或 Python UDF），可以被权限控制、被血缘追踪。">    ├ ⚙️ Function</span><br>
+          <span class="uc-node" data-info="model|Registered Model 是 ML 模型的注册对象。模型版本、别名、权限都在 UC 中管理，和 MLflow 深度集成。">    └ 🤖 Model</span>
+        </div>
+      </div>
+      <div class="uc-info" id="ucInfo"><div class="ut">点击任意节点</div><div id="ucInfoText">这里会显示它的含义和架构师需要注意的设计点。</div></div>
+    </div>
+
+    <h3>UC 管的不只是权限</h3>
+    <div class="grid-3">
+      <div class="card">
+        <div class="card-label">血缘 Lineage</div>
+        <p style="margin:0;font-size:13.5px;">自动追踪列级血缘：一张报表的数据来自哪些表、哪些列。出问题时快速定位影响范围。</p>
+      </div>
+      <div class="card">
+        <div class="card-label">审计 Auditing</div>
+        <p style="margin:0;font-size:13.5px;">谁在什么时候访问了什么数据。合规场景（金融、医疗）的硬需求。</p>
+      </div>
+      <div class="card">
+        <div class="card-label">发现 Discovery</div>
+        <p style="margin:0;font-size:13.5px;">Catalog Explorer 让用户搜索、浏览、理解数据资产。好的设计让“找到对的数据”变容易。</p>
+      </div>
+      <div class="card">
+        <div class="card-label">访问控制</div>
+        <p style="margin:0;font-size:13.5px;">支持基于属性的访问控制（ABAC），敏感数据可根据分类自动保护[reference:19]。最小权限是基本原则[reference:20]。</p>
+      </div>
+      <div class="card">
+        <div class="card-label">跨格式 / 跨引擎</div>
+        <p style="margin:0;font-size:13.5px;">同时治理 Delta 和 Iceberg，外部引擎（Trino、Snowflake 等）也能通过开放 API 访问[reference:21]。</p>
+      </div>
+      <div class="card">
+        <div class="card-label">Delta Sharing</div>
+        <p style="margin:0;font-size:13.5px;">安全地把数据共享给外部组织，不需要复制数据。</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <div class="ttl">架构师的关键设计决策</div>
+      <p>UC 设计中最容易踩坑的是<strong>Catalog 的粒度</strong>。太粗（所有数据一个 Catalog）会导致权限边界模糊；太细（每个团队一个 Catalog）会导致发现困难。常见的折中是：按<strong>环境 + 业务域</strong>划分 Catalog，用 Schema 做更细的域内组织。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S4 Genie ================= -->
+<section id="s4">
+  <div class="wrap reveal">
+    <div class="sec-num">04</div>
+    <h2>Genie：让业务人员用“人话”查数据</h2>
+    <p class="lead">Genie Agent（以前叫 Genie Spaces）是一个<strong>无代码的自然语言查询界面</strong>。业务用户用日常语言提问，Genie 把它翻译成 SQL，执行后返回结果和自动生成的可视化[reference:22]。</p>
+
+    <div class="grid-2" style="margin:20px 0;">
+      <div class="card">
+        <div class="card-label">它是给谁用的</div>
+        <p style="margin:0;font-size:14px;">业务团队（销售、运营、市场），而不是数据工程师。目标是让问题<strong>不需要排队等数据团队</strong>就能得到回答[reference:23]。</p>
+      </div>
+      <div class="card">
+        <div class="card-label">它不是万能的</div>
+        <p style="margin:0;font-size:14px;">Genie 擅长<strong>查询和聚合</strong>（“本季度销售额是多少”），但不擅长<strong>解释和推荐</strong>（“为什么下降”“我该怎么办”）。提问要具体、数据驱动[reference:24]。</p>
+      </div>
+    </div>
+
+    <h3>动手试一下 Genie 的对话体验</h3>
+    <div class="chat" id="genieChat">
+      <div class="chat-genie">👋 我是 Genie Agent。试着问我关于销售数据的问题。我会把你的问题转成 SQL，然后给你结果和图表。</div>
+    </div>
+    <div class="suggest" id="genieSuggest">
+      <span onclick="askGenie('本季度销售额是多少？')">本季度销售额是多少？</span>
+      <span onclick="askGenie('按城市看，哪个城市卖得最好？')">按城市看，哪个城市卖得最好？</span>
+      <span onclick="askGenie('最近30天的订单数量')">最近30天的订单数量</span>
+    </div>
+    <div class="chat-input">
+      <input type="text" id="genieInput" placeholder="输入你的问题……" onkeydown="if(event.key==='Enter')sendGenie()">
+      <button class="primary small" onclick="sendGenie()">发送</button>
+    </div>
+
+    <div class="callout" style="margin-top:24px;">
+      <div class="ttl">Genie 背后发生了什么</div>
+      <p>Genie 不是一个单纯的 LLM 调 API。它使用<strong>复合 AI 系统</strong>：先读取你为 Agent 配置的<strong>知识库</strong>（表/列描述、同义词、示例 SQL、业务指令），再把自然语言问题拆解成步骤，生成 SQL，执行，最后组织答案[reference:25]。架构师的工作不是训练模型，而是<strong>把知识库配置好</strong>——描述越准确，Genie 的回答越可靠。</p>
+    </div>
+
+    <div class="grid-3" style="margin-top:16px;">
+      <div class="card"><div class="card-label">知识库</div><p style="margin:0;font-size:13px;">表/列描述、同义词、连接关系、SQL 表达式</p></div>
+      <div class="card"><div class="card-label">示例查询</div><p style="margin:0;font-size:13px;">常见问题的参考 SQL，Genie 会智能选用</p></div>
+      <div class="card"><div class="card-label">指令</div><p style="margin:0;font-size:13px;">业务规则、术语偏好、日期格式等上下文</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S5 Unity Ontology ================= -->
+<section id="s5">
+  <div class="wrap reveal">
+    <div class="sec-num">05</div>
+    <h2>Unity Ontology：让所有 Agent 说同一种“业务语言”</h2>
+    <p class="lead">当企业有了多个 Genie Agent、多个 AI 助手、多个团队时，一个隐蔽但致命的问题会出现：<strong>每个人对“活跃客户”“营收”的定义不一样</strong>。Unity Ontology 就是来解决这个问题的。</p>
+
+    <div class="callout">
+      <div class="ttl">它是什么</div>
+      <p>Unity Ontology 是 Databricks 提出的<strong>开放、可治理的业务上下文层</strong>。它把企业的业务定义、规则和关系集中管理起来，让 Genie 和其他 Agent 都基于<strong>同一套经过认证的上下文</strong>来回答业务问题[reference:26]。</p>
+    </div>
+
+    <h3>它由两类知识组成</h3>
+    <div class="onto-grid">
+      <div class="onto-card modeled">
+        <div class="ot">🧠 建模知识 · Modeled Knowledge</div>
+        <div class="od">通过 Unity Catalog semantics 定义、治理和认证的上下文：<strong>度量视图</strong>（指标定义）、<strong>域</strong>（按业务单元/区域组织资产）、<strong>认证</strong>（标记可信资产）、以及精心的 Genie Agent 配置[reference:27]。</div>
+      </div>
+      <div class="onto-card authoritative">
+        <div class="ot">📌 权威来源 · Authoritative Sources</div>
+        <div class="od">明确告诉 Agent：“营收类问题应该用经过认证的 Finance 仪表板来回答。”以及从现有资产和使用中<strong>自动学习</strong>的知识——指标视图、仪表板、SQL 查询历史等[reference:28]。</div>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-top:18px;">
+      <div class="card">
+        <div class="card-label">没有 Ontology 时</div>
+        <p style="margin:0;font-size:14px;">销售团队的 Genie 和财务团队的 Genie 对“营收”给出不同答案。AI 助手各自维护一套语义，改一个定义要改 N 个地方[reference:29]。</p>
+      </div>
+      <div class="card">
+        <div class="card-label">有 Ontology 时</div>
+        <p style="margin:0;font-size:14px;">所有 Agent 通过 MCP 工具和 API 访问同一套治理过的上下文。改一处定义，所有 Agent 同步生效[reference:30]。</p>
+      </div>
+    </div>
+
+    <div class="callout">
+      <div class="ttl">架构师视角</div>
+      <p>Unity Ontology 把“数据治理”推进到了<strong>语义治理</strong>。如果你在设计中忽略了业务术语的一致性，后面的 AI 应用越铺开，维护成本越高。这是 2025–2026 年 Databricks 生态中最值得关注的方向之一。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S6 生态速览 ================= -->
+<section id="s6">
+  <div class="wrap reveal">
+    <div class="sec-num">06</div>
+    <h2>生态速览：还有哪些东西你需要知道名字</h2>
+    <p class="lead">不需要每个都深入，但作为架构师，<strong>知道它们的存在和定位</strong>是基本要求。点击卡片展开“需要深入时学什么”。</p>
+
+    <div class="skill-grid" id="skillGrid">
+      <div class="skill" onclick="this.classList.toggle('open')">
+        <div class="st">Delta Lake</div>
+        <div class="sd">给数据湖加上 ACID 事务、Schema 演进、时间旅行</div>
+        <div class="level"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <div class="deep"><b>深入需要：</b>事务日志（_delta_log）原理、OPTIMIZE / ZORDER / VACUUM、合并（MERGE）语义、与 Iceberg 的互操作。</div>
+      </div>
+      <div class="skill" onclick="this.classList.toggle('open')">
+        <div class="st">Auto Loader</div>
+        <div class="sd">增量接入云存储中到达的新文件，无需管理状态</div>
+        <div class="level"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <div class="deep"><b>深入需要：</b>Schema 推断与演进、checkpoint 机制、文件通知模式 vs 目录列表模式、成本控制。</div>
+      </div>
+      <div class="skill" onclick="this.classList.toggle('open')">
+        <div class="st">Delta Live Tables / 声明式管道</div>
+        <div class="sd">用声明式方式定义数据管道，自动处理依赖和调度</div>
+        <div class="level"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+        <div class="deep"><b>深入需要：</b>流式表 vs 物化视图、期望（Expectations）做数据质量、管道触发模式、与 Workflows 的分工。</div>
+      </div>
+      <div class="skill" onclick="this.classList.toggle('open')">
+        <div class="st">Workflows</div>
+        <div class="sd">编排多任务作业：顺序、并行、依赖、重试</div>
+        <div class="level"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <div class="deep"><b>深入需要：</b>任务类型（Notebook / Python / SQL / DLT）、参数传递、告警与重试策略、与 Airflow 的取舍。</div>
+      </div>
+      <div class="skill" onclick="this.classList.toggle('open')">
+        <div class="st">MLflow</div>
+        <div class="sd">实验跟踪、模型注册、部署</div>
+        <div class="level"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+        <div class="deep"><b>深入需要：</b>Tracking Server、模型 Registry 与 UC 的集成、Model Serving、评估与监控。</div>
+      </div>
+      <div class="skill" onclick="this.classList.toggle('open')">
+        <div class="st">Photon</div>
+        <div class="sd">用 C++ 写的向量化执行引擎，兼容 Spark API</div>
+        <div class="level"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+        <div class="deep"><b>深入需要：</b>什么查询会走 Photon、与 Spark 原生执行的区别、什么场景收益最大。</div>
+      </div>
+      <div class="skill" onclick="this.classList.toggle('open')">
+        <div class="st">Databricks Apps</div>
+        <div class="sd">在平台内直接构建和托管数据应用</div>
+        <div class="level"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+        <div class="deep"><b>深入需要：</b>应用框架、与 UC 权限的集成、部署模式、和外部 Web 框架的取舍。</div>
+      </div>
+      <div class="skill" onclick="this.classList.toggle('open')">
+        <div class="st">AgentBricks</div>
+        <div class="sd">构建企业级 AI Agent 的基础组件</div>
+        <div class="level"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+        <div class="deep"><b>深入需要：</b>Agent 编排、工具调用、与 Unity Ontology 的上下文集成、权限边界。</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <div class="ttl">架构师的“知道”分层</div>
+      <p><strong>L1 知道它存在</strong>（能说出定位）→ <strong>L2 知道什么时候用</strong>（能在设计中选型）→ <strong>L3 知道怎么调</strong>（能优化和排错）。入门架构师的核心目标是 L1 + L2，L3 在具体项目中逐步积累。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S7 架构师技能地图 ================= -->
+<section id="s7">
+  <div class="wrap reveal">
+    <div class="sec-num">07</div>
+    <h2>初级 Databricks 架构师，到底需要什么？</h2>
+    <p class="lead">架构师不是“更会写代码的人”。认证可以帮你被注意到，但<strong>架构能力</strong>才是被雇佣的原因[reference:31]。下面是一张能力地图。</p>
+
+    <div class="skill-grid">
+      <div class="skill open" onclick="this.classList.toggle('open')">
+        <div class="st">🧱 Lakehouse 架构思维</div>
+        <div class="sd">理解为什么“一份存储 + 多负载”优于传统湖仓分离</div>
+        <div class="level"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <div class="deep"><b>深入：</b>Medallion 分层、开放表格式的取舍、存储与计算分离的经济学。</div>
+      </div>
+      <div class="skill" onclick="this.classList.toggle('open')">
+        <div class="st">🔐 治理与安全设计</div>
+        <div class="sd">Unity Catalog 目录结构、权限模型、合规</div>
+        <div class="level"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <div class="deep"><b>深入：</b>集中/联邦/去中心化治理的取舍、ABAC 与 RBAC、审计与 PII 扫描。</div>
+      </div>
+      <div class="skill" onclick="this.classList.toggle('open')">
+        <div class="st">⚡ 计算与成本权衡</div>
+        <div class="sd">Serverless vs 经典集群 vs SQL 仓库，什么时候用哪个</div>
+        <div class="level"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <div class="deep"><b>深入：</b>DBU 计费模型、自动缩放策略、Photon 收益评估、存储成本优化。</div>
+      </div>
+      <div class="skill" onclick="this.classList.toggle('open')">
+        <div class="st">🔀 批 vs 流 决策</div>
+        <div class="sd">什么时候用批处理，什么时候必须流处理</div>
+        <div class="level"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+        <div class="deep"><b>深入：</b>Structured Streaming 的触发模式、延迟与成本权衡、Lambda vs Kappa 架构。</div>
+      </div>
+      <div class="skill" onclick="this.classList.toggle('open')">
+        <div class="st">🧩 端到端系统设计</div>
+        <div class="sd">数据怎么流？怎么扩展？怎么治理？出故障怎么办？</div>
+        <div class="level"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <div class="deep"><b>深入：</b>Well-Architected Framework、CI/CD（Terraform + 资产包）、故障恢复与可观测性。</div>
+      </div>
+      <div class="skill" onclick="this.classList.toggle('open')">
+        <div class="st">🤖 AI / 语义层意识</div>
+        <div class="sd">Genie、Unity Ontology、MLflow 的定位和集成方式</div>
+        <div class="level"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+        <div class="deep"><b>深入：</b>复合 AI 系统、RAG 与数据平台的关系、语义层的一致性治理。</div>
+      </div>
+    </div>
+
+    <div class="callout">
+      <div class="ttl">从“管道思维”到“系统思维”</div>
+      <p>初级数据工程师问：“我怎么建这条管道？”<br>初级架构师问：“<strong>这条管道在整个系统里处于什么位置？它怎么扩展、怎么被治理、出故障时影响什么？</strong>”[reference:32]这个思维转变，比多学一个工具重要得多。</p>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <div class="card-label">认证路径（供参考）</div>
+      <p style="margin:0;font-size:14px;">Databricks Data Engineer Associate → Data Engineer Professional → 架构师岗位通常还会要求云平台（AWS/Azure/GCP）的基础认证。认证是敲门砖，项目经验是决定因素[reference:33]。</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= S8 自测 ================= -->
+<section id="s8">
+  <div class="wrap reveal">
+    <div class="sec-num">08</div>
+    <h2>架构师视角自测</h2>
+    <p class="lead">这些题不考死记硬背，考的是<strong>选型和判断</strong>。</p>
+
+    <div class="q" data-answer="2">
+      <div class="q-title">1. 一家金融公司要求对所有数据访问做严格审计，权限集中管控。你最可能推荐哪种治理模型？</div>
+      <div class="opts">
+        <div class="opt"><span class="mark">A</span>去中心化，各业务单元自己管</div>
+        <div class="opt"><span class="mark">B</span>联邦式，中央定标准、业务执行</div>
+        <div class="opt"><span class="mark">C</span>集中式，单一中央团队控制所有策略</div>
+        <div class="opt"><span class="mark">D</span>不设治理模型，先跑起来再说</div>
+      </div>
+    </div>
+
+    <div class="q" data-answer="1">
+      <div class="q-title">2. Unity Catalog 的三级命名空间是什么？</div>
+      <div class="opts">
+        <div class="opt"><span class="mark">A</span>workspace.cluster.table</div>
+        <div class="opt"><span class="mark">B</span>catalog.schema.object</div>
+        <div class="opt"><span class="mark">C</span>account.workspace.job</div>
+        <div class="opt"><span class="mark">D</span>metastore.catalog.table</div>
+      </div>
+    </div>
+
+    <div class="q" data-answer="1">
+      <div class="q-title">3. 业务团队抱怨 Genie 对“活跃客户”的回答和财务团队不一致。最可能的根因是什么？</div>
+      <div class="opts">
+        <div class="opt"><span class="mark">A</span>Genie 的模型版本太旧</div>
+        <div class="opt"><span class="mark">B</span>缺少统一语义层（如 Unity Ontology），各 Agent 使用了不同的业务定义</div>
+        <div class="opt"><span class="mark">C</span>SQL 仓库性能不够</div>
+        <div class="opt"><span class="mark">D</span>没有开启 Photon</div>
+      </div>
+    </div>
+
+    <div class="q" data-answer="2">
+      <div class="q-title">4. 你要为一个新项目选择计算资源。团队希望免运维、快速启动、按需弹性伸缩。最合适的是？</div>
+      <div class="opts">
+        <div class="opt"><span class="mark">A</span>手动配置固定大小的经典集群</div>
+        <div class="opt"><span class="mark">B</span>SQL 仓库</div>
+        <div class="opt"><span class="mark">C</span>Serverless 计算</div>
+        <div class="opt"><span class="mark">D</span>在自己电脑上跑 Spark</div>
+      </div>
+    </div>
+
+    <div id="quizScore" class="callout" style="display:none;">
+      <div class="ttl" id="quizScoreTitle"></div>
+      <p id="quizScoreText"></p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p>架构师不是知道所有答案的人，<br>而是知道<strong>该问什么问题</strong>的人。</p>
+    <p style="margin-top:14px;font-family:var(--mono);font-size:12px;">Databricks 架构师入门 · 交互式全景</p>
+  </div>
+</footer>
+
+</main>
+
+<script>
+/* ========== 导航与进度 ========== */
+const navDots = document.getElementById('navDots');
+const sections = [...document.querySelectorAll('section')];
+sections.forEach((s, i) => {
+  const a = document.createElement('a');
+  a.href = '#' + (s.id || '');
+  a.title = '第 ' + i + ' 节';
+  navDots.appendChild(a);
+});
+const dots = [...navDots.children];
+const progressbar = document.getElementById('progressbar');
+function onScroll(){
+  const scrolled = window.scrollY;
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  progressbar.style.width = (max > 0 ? (scrolled / max) * 100 : 0) + '%';
+  let activeIdx = 0;
+  sections.forEach((s, i) => { if (s.getBoundingClientRect().top <= window.innerHeight * 0.4) activeIdx = i; });
+  dots.forEach((d, i) => d.classList.toggle('active', i === activeIdx));
+}
+window.addEventListener('scroll', onScroll, {passive:true});
+onScroll();
+
+/* ========== 滚动出现 ========== */
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+}, {threshold: 0.1});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+/* ========== S1 落地路径 ========== */
+let currentStep = 0;
+const pathSteps = [...document.querySelectorAll('.path-step')];
+function renderPath(){
+  pathSteps.forEach((el, i) => {
+    el.classList.remove('done','current');
+    if (i < currentStep) el.classList.add('done');
+    if (i === currentStep) el.classList.add('current');
+  });
+  const btn = document.getElementById('pathNext');
+  if (currentStep >= pathSteps.length - 1){
+    btn.textContent = '✅ 路径完成';
+    btn.disabled = true;
+  } else {
+    btn.textContent = '推进到下一阶段 →';
+    btn.disabled = false;
+  }
+}
+function pathNext(){ if (currentStep < pathSteps.length - 1){ currentStep++; renderPath(); } }
+function pathReset(){ currentStep = 0; renderPath(); }
+renderPath();
+
+/* ========== S2 架构层 ========== */
+const archLayers = document.querySelectorAll('.arch-layer');
+const archDetail = document.getElementById('archDetail');
+archLayers.forEach(layer => {
+  layer.addEventListener('click', () => {
+    archLayers.forEach(l => l.style.borderColor = '');
+    layer.style.borderColor = 'var(--accent)';
+    archDetail.innerHTML = layer.dataset.detail || '';
+    archDetail.classList.add('show');
+  });
+});
+
+/* ========== S3 UC 浏览器 ========== */
+const ucNodes = document.querySelectorAll('.uc-node');
+const ucInfoText = document.getElementById('ucInfoText');
+const ucInfoTitle = document.querySelector('#ucInfo .ut');
+ucNodes.forEach(node => {
+  node.addEventListener('click', (e) => {
+    e.stopPropagation();
+    ucNodes.forEach(n => n.classList.remove('sel'));
+    node.classList.add('sel');
+    const parts = node.dataset.info.split('|');
+    ucInfoTitle.textContent = parts[0].charAt(0).toUpperCase() + parts[0].slice(1);
+    ucInfoText.innerHTML = parts[1] || '';
+  });
+});
+
+/* ========== S4 Genie 对话 ========== */
+const genieChat = document.getElementById('genieChat');
+const genieInput = document.getElementById('genieInput');
+const genieResponses = {
+  '本季度销售额是多少？': {
+    sql: "SELECT SUM(amount) AS total_sales\nFROM sales.gold.quarterly_revenue\nWHERE quarter = current_quarter()",
+    viz: [55, 78, 92, 64, 88, 72, 95],
+    answer: '本季度总销售额为 <b>¥ 4,820,000</b>。相比上季度增长 12%。'
+  },
+  '按城市看，哪个城市卖得最好？': {
+    sql: "SELECT city, SUM(amount) AS sales\nFROM sales.gold.revenue_by_city\nGROUP BY city\nORDER BY sales DESC",
+    viz: [95, 82, 70, 58, 45],
+    answer: '销售额最高的城市是 <b>上海</b>（¥ 1,450,000），其次是北京（¥ 1,280,000）。'
+  },
+  '最近30天的订单数量': {
+    sql: "SELECT COUNT(*) AS order_count\nFROM sales.gold.orders\nWHERE order_date >= current_date() - 30",
+    viz: [62, 70, 58, 85, 78, 92, 88],
+    answer: '最近 30 天共有 <b>12,847</b> 笔订单。'
+  }
+};
+function askGenie(q){
+  if (!q.trim()) return;
+  const u = document.createElement('div');
+  u.className = 'chat-msg chat-user';
+  u.textContent = q;
+  genieChat.appendChild(u);
+  genieChat.scrollTop = genieChat.scrollHeight;
+
+  const g = document.createElement('div');
+  g.className = 'chat-msg chat-genie';
+  g.innerHTML = '⏳ 正在把你的问题转成 SQL……';
+  genieChat.appendChild(g);
+  genieChat.scrollTop = genieChat.scrollHeight;
+
+  setTimeout(() => {
+    const r = genieResponses[q] || genieResponses[Object.keys(genieResponses)[0]];
+    const bars = r.viz.map(h => `<div class="bar" style="height:${h}%"></div>`).join('');
+    g.innerHTML = `
+      <div>${r.answer}</div>
+      <div class="sql">${r.sql}</div>
+      <div class="viz">${bars}</div>
+      <div style="font-size:11.5px;color:var(--muted);margin-top:6px;">↑ 自动生成的可视化（示意）</div>
+    `;
+    genieChat.scrollTop = genieChat.scrollHeight;
+  }, 900);
+}
+function sendGenie(){
+  const q = genieInput.value.trim();
+  if (!q) return;
+  genieInput.value = '';
+  askGenie(q);
+}
+
+/* ========== S8 自测 ========== */
+let answered = 0;
+let correct = 0;
+const totalQ = document.querySelectorAll('.q').length;
+const quizScore = document.getElementById('quizScore');
+
+document.querySelectorAll('.q').forEach(q => {
+  const answerIdx = +q.dataset.answer;
+  const opts = [...q.querySelectorAll('.opt')];
+  let locked = false;
+  opts.forEach((opt, idx) => {
+    opt.addEventListener('click', () => {
+      if (locked) return;
+      locked = true;
+      opts.forEach(o => o.classList.add('locked'));
+      if (idx === answerIdx){ opt.classList.add('correct'); correct++; }
+      else { opt.classList.add('wrong'); opts[answerIdx].classList.add('correct'); }
+      answered++;
+      if (answered === totalQ){
+        quizScore.style.display = 'block';
+        const title = document.getElementById('quizScoreTitle');
+        const text = document.getElementById('quizScoreText');
+        if (correct === totalQ){
+          title.textContent = '🎉 全部正确';
+          text.textContent = `你答对了 ${correct}/${totalQ}。你已经具备了初级 Databricks 架构师的核心判断力。`;
+        } else if (correct >= totalQ - 1){
+          title.textContent = '👍 很接近了';
+          text.textContent = `你答对了 ${correct}/${totalQ}。回顾一下答错的题，再滑回对应的模块看一眼。`;
+        } else {
+          title.textContent = '📚 还需要巩固';
+          text.textContent = `你答对了 ${correct}/${totalQ}。重点重温第 1、3、5、7 节，那里是架构师视角的核心。`;
+        }
+      }
+    });
+  });
+});
+</script>
+</body>
+</html>
